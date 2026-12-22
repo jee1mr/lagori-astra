@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1523">
+  <title>Lagori · Seven Stones</title>
+  <link rel="icon" href="assets/mark.svg">
+  <link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+    <symbol id="stones" viewBox="0 0 56 52">
+      <g fill="currentColor" transform="skewX(-10)">
+        <path d="M11 42Q11 39 14 39H55L59 43L58 47Q58 49 54 49H13L10 47Z"/>
+        <path d="M15 29L20 27H52L55 30V34L52 36H16L14 33Z"/>
+        <path d="M20 17L24 15H47L51 18V21L48 24H21L18 22Z"/>
+        <path d="M25 6L28 4H40L43 7V10L40 12H25L23 10Z"/>
+      </g>
+      <circle cx="50" cy="7" r="5.8" fill="#dfff50"/>
+    </symbol>
+    <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="soundIcon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="M15 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+    <symbol id="quietIcon" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="helpIcon" viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6 3.46q-2 1-2 3.15m0 3.5v.18" stroke-width="2.6"/></symbol>
+    <symbol id="expandIcon" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="closeIcon" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="mouseIcon" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="6.5"/><path d="M12 6v4"/></symbol>
+    <symbol id="ballIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M2.5 7q11-2 14 14M7 2.5q14 3 14 14" stroke="#202d3b" stroke-width="1.4" fill="none"/></symbol>
+    <symbol id="chevIcon" viewBox="0 0 24 24"><path d="m6 8 6 6 6-6" stroke-width="3"/></symbol>
+  </svg>
+  <main id="game">
+    <canvas id="pitch" tabindex="0" aria-label="Lagori match. Hold Space and release in the green zone. Press H for controls."></canvas>
+    <div id="hud">
+      <header>
+        <div id="brand"><svg><use href="#stones"/></svg>LAGORI</div>
+        <section id="score" aria-label="Match score">
+          <div id="home" class="team"><i></i><span>Bengaluru</span><b>BLR</b></div>
+          <div class="digits"><span id="a">0</span><em></em><span id="b">0</span></div>
+          <div id="away" class="team"><span>Pune</span><b>PUN</b><i></i></div>
+          <div id="goal">First to 5</div>
+        </section>
+        <nav>
+          <button class="icon" id="sound" title="Mute (M)" aria-label="Mute"><svg><use href="#soundIcon"/></svg></button>
+          <button class="icon" id="full" title="Full screen (F)" aria-label="Full screen"><svg><use href="#expandIcon"/></svg></button>
+          <button class="icon" id="help" title="How to play (H)" aria-label="How to play"><svg><use href="#helpIcon"/></svg></button>
+          <button class="icon" id="pause" title="Pause (Esc)" aria-label="Pause"><svg><use href="#pauseIcon"/></svg></button>
+        </nav>
+      </header>
+      <div id="aim" class="floating"><i></i></div>
+      <div id="playerMark" class="floating mark"><span>YOU</span><i></i></div>
+      <div id="otherMark" class="floating mark" hidden><span>P2</span><i></i></div>
+      <div id="objective" class="floating mark"><span></span><i></i></div>
+      <div id="ballMark" class="floating"></div>
+      <div id="danger" class="floating mark"><span>DODGE</span><i></i></div>
+      <div id="notice" hidden></div>
+      <div id="progress" hidden><svg><use href="#stones"/></svg><span id="built"></span><div id="bars"></div></div>
+      <div id="bottom">
+        <div id="nameplate">
+          <div id="role"></div>
+          <div id="name"></div>
+          <div id="tries"></div>
+        </div>
+        <div id="guide">
+          <div id="power">
+            <div class="power-row"><span>Power</span><span id="percent">0%</span></div>
+            <div id="gauge"><div id="fill"></div><div id="zone"></div><i id="needle"></i></div>
+          </div>
+          <div id="prompt"></div>
+        </div>
+        <div id="shortcuts"></div>
+        <div id="secondPlate" hidden>
+          <div id="role2"></div>
+          <div id="name2"></div>
+          <div id="tries2"></div>
+        </div>
+      </div>
+      <div id="touchButtons"><button id="run" hidden>Run</button><button id="pass" hidden>Pass</button><button id="act">Throw</button></div>
+      <div id="stick" hidden><i></i></div>
+    </div>
+    <section id="result" hidden>
+      <div id="ribbon" aria-live="polite">
+        <div id="winner"></div>
+        <h1 id="outcome"></h1>
+        <div id="reason"></div>
+        <table id="summary" aria-label="Match statistics" hidden>
+          <thead><tr><th scope="col">Bengaluru</th><th scope="col">Match stats</th><th scope="col">Pune</th></tr></thead>
+          <tbody id="breakdown"></tbody>
+        </table>
+        <div id="choices"><button id="next" class="primary" title="Enter or Space">Continue</button><button id="replay" title="Replay (R)" hidden>Replay <kbd>R</kbd></button></div>
+      </div>
+    </section>
+    <section id="tv" aria-label="Instant replay" hidden>
+      <div id="tvFlag"><i></i>Replay</div>
+      <button id="exitReplay" title="Back to result (Esc)">Back <svg><use href="#closeIcon"/></svg></button>
+      <div id="transport">
+        <input id="scrub" type="range" min="0" max="1" step="1" aria-label="Replay frame">
+        <div id="playControls">
+          <button id="stepLeft" aria-label="Previous frame" title="Previous frame (←)">‹</button>
+          <button id="playClip" title="Play or pause (Space)">Pause</button>
+          <button id="stepRight" aria-label="Next frame" title="Next frame (→)">›</button>
+        </div>
+        <span id="stamp"></span>
+        <div id="clipSettings">
+          <button id="slower" title="Change speed (S)">0.5×</button>
+          <button id="angle" title="Change camera (C)">Sideline</button>
+        </div>
+      </div>
+    </section>
+    <div id="overlay" hidden>
+      <section id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+        <button id="close" class="icon" aria-label="Close"><svg><use href="#closeIcon"/></svg></button>
+        <h1 id="panelTitle">Paused</h1>
+        <div id="instructions" hidden>
+          <article><strong>Break the stack</strong><p>You're Bengaluru in blue. Hold <kbd>Space</kbd> or press the court. Release in green. A low hit scatters more stones. Clip the top and you risk a catch. Drag or use arrows to aim, <kbd>C</kbd> to centre.</p></article>
+          <article><strong>Rebuild all seven</strong><p>Use <kbd>WASD</kbd> or tap the marked stone, then the square. Hold <kbd>E</kbd> or Run to follow the markers. You pick up and stack on contact. When you see DODGE, tap <kbd>Space</kbd> or right-click to jump. Move as you tap to sidestep.</p></article>
+          <article><strong>Field for Bengaluru</strong><p>Move the catcher with <kbd>A</kbd> and <kbd>D</kbd>, then <kbd>Space</kbd> to dive. After the break your team chases the ball. Click a runner or press <kbd>Space</kbd> to target the marked legs. Switch targets with <kbd>A</kbd> and <kbd>D</kbd>. Press <kbd>Q</kbd> or tap a teammate to pass.</p></article>
+          <details><summary>Scoring and catches</summary><p>Rebuild to score and keep throwing. Tag any runner below the knee before they finish to score and take over. You can't run with the ball. A clean catch switches sides, even off the stones. A one-bounce catch on a miss ends the thrower's turn. Each player gets three attempts.</p></details>
+          <details><summary>Two players on one keyboard</summary><p>Select Two players in Settings, then start a new match. Bengaluru uses WASD to aim, move and switch targets. Space throws, dives or dodges. Hold E to run, Q to pass. Pune uses the arrow keys, Enter for actions, right Shift to run and / to pass.</p></details>
+          <details><summary>Controllers</summary><p>Use a standard gamepad. Left stick to aim or move, A to throw, dodge or dive, X to run, B to pass, LB and RB to switch targets. Start pauses. Y opens help or a replay after the point. In menus, use the D-pad and A. The first pad plays Bengaluru, the second plays Pune in Two players.</p></details>
+        </div>
+        <div id="options">
+          <div class="settings"><label for="mode">Players</label><select id="mode"><option value="solo">Solo vs CPU</option><option value="duel">Two players</option></select></div>
+          <p id="duelHelp" hidden>Share the keyboard. Bengaluru uses WASD and Space. Pune uses the arrows and Enter.</p>
+          <div class="settings"><label for="difficulty">Difficulty</label><select id="difficulty"><option value="0">Easy</option><option value="1" selected>Match</option><option value="2">Expert</option></select></div>
+          <div class="settings"><label for="length">First to</label><select id="length"><option value="3">3 points</option><option value="5" selected>5 points</option><option value="10">10 points</option></select></div>
+          <div class="settings"><label for="first">Start on</label><select id="first"><option value="0">Attack</option><option value="1">Defence</option></select></div>
+          <div class="settings"><label for="graphics">Graphics</label><select id="graphics"><option value="auto">Automatic</option><option value="high">High</option><option value="smooth">Smooth</option></select></div>
+          <div class="settings"><label for="volume">Volume</label><input type="range" id="volume" min="0" max="100" value="55"></div>
+          <button id="newMatch">New match</button>
+        </div>
+        <div class="panelActions"><button id="resume" class="primary">Resume</button><button id="rules">How to play</button></div>
+      </section>
+    </div>
+    <div id="loader"><svg><use href="#stones"/></svg><span>Lagori</span><small id="status">Preparing the ground</small></div>
+  </main>
+  <script src="vendor/three.min.js"></script>
+  <script src="src/match.js"></script>
+  <script src="src/replay.js"></script>
+  <script src="src/playback.js"></script>
+  <script src="src/pads.js"></script>
+  <script src="assets/ground.js"></script>
+  <script src="assets/players.js"></script>
+  <script src="assets/crowd.js"></script>
+  <script src="assets/motion.js"></script>
+  <script src="src/pose.js"></script>
+  <script src="src/kit.js"></script>
+  <script src="src/gear.js"></script>
+  <script src="src/field.js"></script>
+  <script src="src/batch.js"></script>
+  <script src="src/environment.js"></script>
+  <script src="src/trees.js"></script>
+  <script src="src/crowd.js"></script>
+  <script src="src/effects.js"></script>
+  <script src="src/athletes.js"></script>
+  <script src="src/view.js"></script>
+  <script src="assets/audio.js"></script>
+  <script src="src/sound.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
