@@ -9,7 +9,8 @@ let html=read('index.html')
   .replace('href="assets/mark.svg"','href="'+inline('assets/mark.svg','image/svg+xml')+'"')
   .replace('<link rel="stylesheet" href="src/style.css">',()=>'<style>\n'+css+'\n</style>')
   .replace(/<script src="([^"]+)"><\/script>/g,(_,src)=>{
-    const js=read(src).replace(/<\/script/gi,'<\\/script');
+    const file=src.split('?')[0];
+    const js=read(file==='assets/preview.js'?'assets/detail.js':file).replace(/<\/script/gi,'<\\/script');
     return '<script>\n'+js+'\n</script>';
   })
   .replace('</body>',()=>'<script type="text/plain" id="credits">\n'+credits+'\n</script>\n</body>');

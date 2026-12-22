@@ -47,7 +47,7 @@ const cache=new Map();
 let skinMap;
 function bodyParts(hi,person,skin){
   if(!skinMap){
-    L.maps.people=L.parts.image;skinMap=L.texture("people");skinMap.colorSpace=T.SRGBColorSpace;
+    skinMap=L.texture("people");skinMap.colorSpace=T.SRGBColorSpace;
     skinMap.anisotropy=4;
   }
   const pack=L.parts[hi?'high':'low'];

@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#0b1523">
   <title>Lagori · Seven Stones</title>
+  <meta name="description" content="Play Lagori in your browser. Knock down seven stones and rebuild the stack before the other team tags you. Play solo or with a friend on one screen.">
+  <meta property="og:title" content="Lagori · Seven Stones">
+  <meta property="og:description" content="Bengaluru vs Pune. Break the stack, dodge the ball and rebuild all seven stones.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://jeevanmr.com/lagori-astra/">
+  <meta property="og:image" content="https://jeevanmr.com/lagori-astra/docs/gameplay.jpg">
+  <meta property="og:image:alt" content="Arjun winds up for Bengaluru as Pune guards the seven stones.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="src/style.css">
 </head>
@@ -132,30 +140,44 @@
         <div class="panelActions"><button id="resume" class="primary">Resume</button><button id="rules">How to play</button></div>
       </section>
     </div>
-    <div id="loader"><svg><use href="#stones"/></svg><span>Lagori</span><small id="status">Preparing the ground</small></div>
+    <div id="loader" role="status" aria-live="polite">
+      <svg><use href="#stones"/></svg><span>Lagori</span>
+      <small id="status">Preparing the ground</small>
+      <button id="retry" hidden>Reload game</button>
+    </div>
   </main>
+  <script>
+    // Only the initial scripts are required. A missing detail map is harmless.
+    document.body.addEventListener('error',function(event){
+      if(event.target.tagName!=='SCRIPT')return;
+      document.getElementById('status').textContent="Game files didn't load";
+      document.getElementById('retry').hidden=false;
+    },true);
+    document.getElementById('retry').onclick=()=>location.reload();
+  </script>
   <script src="vendor/three.min.js"></script>
   <script src="src/match.js"></script>
   <script src="src/replay.js"></script>
   <script src="src/playback.js"></script>
   <script src="src/pads.js"></script>
-  <script src="assets/ground.js"></script>
-  <script src="assets/players.js"></script>
+  <script src="assets/ground.js?v=2"></script>
+  <script src="assets/players.js?v=2"></script>
+  <script src="assets/preview.js"></script>
   <script src="assets/crowd.js"></script>
   <script src="assets/motion.js"></script>
   <script src="src/pose.js"></script>
-  <script src="src/kit.js"></script>
+  <script src="src/kit.js?v=2"></script>
   <script src="src/gear.js"></script>
-  <script src="src/field.js"></script>
+  <script src="src/field.js?v=2"></script>
   <script src="src/batch.js"></script>
   <script src="src/environment.js"></script>
   <script src="src/trees.js"></script>
-  <script src="src/crowd.js"></script>
+  <script src="src/crowd.js?v=2"></script>
   <script src="src/effects.js"></script>
   <script src="src/athletes.js"></script>
   <script src="src/view.js"></script>
   <script src="assets/audio.js"></script>
   <script src="src/sound.js"></script>
-  <script src="src/app.js"></script>
+  <script src="src/app.js?v=2"></script>
 </body>
 </html>

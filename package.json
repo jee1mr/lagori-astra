@@ -1,11 +1,12 @@
 {
   "name": "lagori-astra",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "An offline seven-a-side Lagori game",
   "scripts": {
     "test": "node --test tests/*.test.cjs",
     "test:browser": "node tests/browser.cjs",
+    "test:web": "node tests/web.cjs",
     "test:release": "npm run build && node tests/release.cjs",
     "build": "node tools/build.cjs"
   },

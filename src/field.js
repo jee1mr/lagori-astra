@@ -16,6 +16,36 @@ L.texture=(key,repeat=false,linear=false)=>{
   textures.set(key,tex);
   return tex;
 };
+// A slow connection should never delay the first throw for the last two
+// texture levels. Keep the playable maps if this optional request fails.
+L.loadDetail=async function(){
+  const script=document.createElement('script');
+  const loaded=new Promise(resolve=>{
+    script.onload=()=>resolve(true);
+    script.onerror=()=>resolve(false);
+  });
+  script.src='assets/detail.js';
+  script.fetchPriority='low';
+  document.head.append(script);
+  const ok=await loaded;
+  script.remove();
+  if(!ok||L.preview)return;
+  try {
+    const maps=await Promise.all(['ground','people'].map(async key=>{
+      const image=new Image();
+      image.src=L.maps[key];
+      await image.decode();
+      return [textures.get(key),image];
+    }));
+    return ()=>{
+      for(const [tex,image] of maps){
+        tex.dispose();
+        tex.image=image;
+        tex.needsUpdate=true;
+      }
+    };
+  }catch{return}
+};
 L.canvasTexture=(w,h,draw)=>{
   const el=document.createElement('canvas');
   el.width=w;el.height=h;draw(el.getContext('2d'),w,h);

@@ -96,7 +96,6 @@ function spectator(group,model,x,z,elev,mode,rng,side,cluster){
 L.crowd=(scene,view)=>{
   const all=L.crowdData.people.map(figure);
   const rng=L.random(7112);
-  L.maps.people=L.parts.image;
   const tex=L.texture('people');
   const clock={value:0},cheer={value:0};
   const bench=new L.Batch();

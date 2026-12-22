@@ -48,4 +48,6 @@ With Node.js 20 or later, run `npm test` to check scoring, collisions, replays a
 
 For the optional browser tests, install Playwright Core with `npm ci` and set `CHROME_PATH` to your Chrome executable if you use a nonstandard path or a platform other than macOS. Run `npm run test:browser` for a smoke test or `npm run test:release` for the complete offline suite.
 
+Run `npm run test:web` to check a slow download, missing textures and retrying a failed startup. The web game loads smaller court and player textures first, then applies the original full-resolution maps between plays. The offline build includes the full textures from the start.
+
 GitHub Pages serves the root of the main branch. All game paths are relative, so the same files work at a project URL or directly from disk.

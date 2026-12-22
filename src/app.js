@@ -6,11 +6,13 @@ const touch=matchMedia('(pointer:coarse)').matches;
 const keys=new Set(),pitch=$('pitch');
 const hud={};
 for(const el of document.querySelectorAll('[id]'))hud[el.id]=el;
+if(!hud.retry.hidden)return;
+hud.status.textContent='Starting the match';
 const game=new Match(),sound=new L.Audio();
 const tape=new L.Tape();
 let view;
 try {view=new View(pitch,game)}
-catch(error){console.error(error);$('status').textContent='Could not start 3D. Enable WebGL and reload.';return}
+catch(error){console.error(error);hud.status.textContent='Could not start 3D. Enable WebGL and reload.';hud.retry.hidden=false;return}
 let paused=false,last=performance.now(),debt=0,now=0;
 let pointer=null,joystick=null,routeTouch=null,joyX=0,joyZ=0,announced=0,announcement='';
 let currentResult=null;
@@ -418,11 +420,17 @@ addEventListener('resize',()=>{
   if(playback.active)playback.draw(true);
   else {view.update(game,0);ui()}
 });
+let applyDetail;
 function step(time) {
   if(!document.hidden)pads.poll(game.duel);
   if(playback.active){
     playback.update(clamp((time-last)/1000,0,.08));last=time;
     requestAnimationFrame(step);return;
+  }
+  // Texture uploads can take a frame. Never do one during a timed action.
+  if(applyDetail&&(game.ready&&!game.held||game.result||paused)){
+    applyDetail();
+    applyDetail=null;
   }
   const quiet=(game.result&&game.elapsed>2.75)||(game.ready&&!game.held&&!keys.size&&game.elapsed>3&&!pads.slots.some(s=>s.x||s.z));
   if(!paused&&quiet&&time-last<1000/(game.result?16:30)-1){
@@ -439,9 +447,15 @@ function step(time) {
   }
   requestAnimationFrame(step);
 }
+const local=location.protocol==='file:';
+if(local&&L.preview){
+  const base=Promise.all(L.assetLoads);
+  L.assetLoads.push(Promise.all([base,L.loadDetail()]).then(([,apply])=>apply?.()));
+}
 Promise.all([document.fonts.ready,...L.assetLoads]).then(()=>{
   events();view.update(game,0);ui();hud.loader.hidden=true;
   last=performance.now();requestAnimationFrame(step);
+  if(!local&&L.preview)L.loadDetail().then(apply=>{applyDetail=apply});
 });
 if(location.search.includes('test=1'))window.lagori={game,view,sound,ui,pause,playback,tape};
 })(LG);

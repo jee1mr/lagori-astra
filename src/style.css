@@ -80,7 +80,11 @@ kbd{display:inline-flex;align-items:center;justify-content:center;border:1px sol
 #shortcuts kbd+ kbd{margin-left:-4px}
 #loader,#overlay,#result{display:flex;align-items:center;justify-content:center}
 #loader{z-index:6;background:#0b1523;flex-direction:column;gap:14px;font:var(--game);font-size:60px;text-transform:uppercase}
-#loader small{font:var(--small);letter-spacing:1px}
+#loader small{font:var(--small);letter-spacing:1px;max-width:90vw;text-align:center}
+#loader button{background:var(--accent);color:var(--ink);font:700 16px Barlow,sans-serif}
+#loader:has(#retry[hidden])::after{content:'';display:block;width:167px;height:4px;transform:skew(-14deg);background:linear-gradient(90deg,#fff2 33%,var(--accent) 33% 47%,#fff2 47%) 100% 0/380% 100%;animation:load 1.3s ease-in-out infinite alternate}
+@keyframes load{from{background-position:66% 0}to{background-position:11% 0}}
+@media(prefers-reduced-motion:reduce){#loader:has(#retry[hidden])::after{animation:none;background-position:35% 0}}
 #overlay{z-index:5;backdrop-filter:blur(7px);background:#08122190;padding:16px}
 #panel{width:min(96vw,460px);max-height:100%;overflow:auto;position:relative;background:#101e30;padding:32px;border-top:4px solid var(--accent);box-shadow:0 24px 55px #05142f4d;border-radius:5px}
 #panel h1,#outcome{font:var(--game);font-size:44px;text-transform:uppercase;margin:0 0 24px}
